@@ -1,0 +1,2536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>LAMANTAXIS 08 · Control de Gastos y Mantenimiento</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LAMANTAXIS 08" />
+  <link
+    rel="apple-touch-icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230f172a'/%3E%3Crect x='22' y='22' width='136' height='136' rx='26' fill='%23f59e0b'/%3E%3Ctext x='90' y='84' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='26' fill='%230f172a'%3ETAXI%3C/text%3E%3Ctext x='90' y='132' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='44' fill='%230f172a'%3E08%3C/text%3E%3C/svg%3E"
+  />
+  <link
+    id="pwa-manifest-link"
+    rel="manifest"
+    href="data:application/manifest+json,%7B%22name%22%3A%22LAMANTAXIS%2008%22%2C%22short_name%22%3A%22LAMANTAXIS%2008%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%7D"
+  />
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-dark: #0f172a;
+      --bg-dark-2: #1e293b;
+      --amber: #f59e0b;
+      --amber-hover: #d97706;
+      --amber-light: #fef3c7;
+      --amber-dark: #b45309;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --blue: #2563eb;
+      --blue-bg: #dbeafe;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding-bottom: 94px;
+    }
+
+    /* Ensure child SVG and span elements inside interactive buttons never block taps */
+    button svg,
+    button path,
+    button circle,
+    button rect,
+    button line,
+    button polygon,
+    button polyline,
+    button span,
+    [data-action] svg,
+    [data-action] path,
+    [data-action] circle,
+    [data-action] rect,
+    [data-action] line,
+    [data-action] polygon,
+    [data-action] polyline,
+    [data-action] span {
+      pointer-events: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    input,
+    select {
+      font-family: inherit;
+      font-size: 16px; /* Prevents automatic zoom on mobile iOS/Android inputs */
+    }
+
+    .app-shell {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Sticky Top Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-dark-2) 100%);
+      color: #ffffff;
+      padding: 14px 16px 12px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .taxi-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--amber);
+      color: var(--bg-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      line-height: 1;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    }
+
+    .taxi-badge small {
+      font-size: 9px;
+      letter-spacing: 0.8px;
+      font-weight: 800;
+    }
+
+    .taxi-badge strong {
+      font-size: 18px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .unit-code {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hdr-btn {
+      min-height: 40px;
+      padding: 0 11px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .hdr-btn:active {
+      transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .hdr-btn-amber {
+      background: var(--amber);
+      color: var(--bg-dark);
+      border-color: var(--amber);
+      font-weight: 800;
+    }
+
+    .sync-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+      min-width: 0;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      flex-shrink: 0;
+    }
+
+    .sync-status.synced .sync-dot {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
+
+    .sync-status.synced {
+      color: #86efac;
+    }
+
+    .sync-btn {
+      min-height: 28px;
+      padding: 2px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Header User Switcher Pills */
+    .user-switcher-wrap {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .user-switcher-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .user-pill {
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .user-pill.active {
+      background: #ffffff;
+      color: var(--bg-dark);
+      border-color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .role-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.25);
+      color: #fbbf24;
+    }
+
+    .user-pill.active .role-tag {
+      background: var(--amber-light);
+      color: var(--amber-dark);
+    }
+
+    /* Top Section Tabs */
+    .top-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 10px 16px 0;
+    }
+
+    .tab-btn {
+      min-height: 46px;
+      border-radius: 13px;
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-dark);
+      color: #ffffff;
+      border-color: var(--bg-dark);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    }
+
+    /* Fixed Bottom Navigation for Mobile */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .bnav-btn {
+      min-height: 52px;
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .bnav-btn.active {
+      background: var(--amber-light);
+      color: var(--amber-dark);
+    }
+
+    /* Main Content & Tab Views */
+    .main-content {
+      padding: 14px 16px;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Oil Cycle Card */
+    .oil-card {
+      border-left: 5px solid var(--green);
+    }
+
+    .oil-card.warn {
+      border-left-color: var(--amber);
+      background: linear-gradient(to bottom right, #ffffff, #fffbeb);
+    }
+
+    .oil-card.overdue {
+      border-left-color: var(--red);
+      background: linear-gradient(to bottom right, #ffffff, #fef2f2);
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .status-pill.warn {
+      background: var(--amber-light);
+      color: var(--amber-dark);
+    }
+
+    .status-pill.overdue {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .progress-fill.warn {
+      background: var(--amber);
+    }
+
+    .progress-fill.overdue {
+      background: var(--red);
+    }
+
+    .oil-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat-mini {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .stat-mini span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-mini strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    /* Controls & Buttons */
+    .odo-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .input-ctrl {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text-main);
+      font-weight: 600;
+      outline: none;
+    }
+
+    .input-ctrl:focus {
+      border-color: var(--amber);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+    }
+
+    .btn-primary {
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: var(--bg-dark);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      background: var(--bg-dark-2);
+    }
+
+    .btn-amber {
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: var(--amber);
+      color: var(--bg-dark);
+      font-size: 14px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .btn-amber:active {
+      transform: scale(0.98);
+      background: var(--amber-hover);
+    }
+
+    .btn-outline {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-danger {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background: var(--red-bg);
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    /* Dashboard Summary */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .kpi-box.total {
+      background: var(--bg-dark);
+      color: #ffffff;
+      border-color: var(--bg-dark);
+    }
+
+    .kpi-box span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kpi-box.total span {
+      color: #94a3b8;
+    }
+
+    .kpi-box strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 900;
+      margin-top: 3px;
+    }
+
+    .kpi-box.total strong {
+      color: #fbbf24;
+    }
+
+    .user-totals-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .user-total-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Visual Icon Grids */
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 440px) {
+      .icon-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .icon-card {
+      min-height: 78px;
+      padding: 8px 4px;
+      border-radius: 13px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .icon-card.selected {
+      background: #fffbeb;
+      border-color: var(--amber);
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-card-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 460px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .sub-box {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-radius: 13px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Filter Chips */
+    .chips-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .chips-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      min-height: 36px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip-btn.active {
+      background: var(--bg-dark);
+      color: #ffffff;
+      border-color: var(--bg-dark);
+    }
+
+    /* Quick Maintenance Status Cards */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 460px) {
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .status-item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .status-item-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* History List */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px;
+      border-radius: 13px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .history-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .history-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .history-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .history-amount {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px dashed #cbd5e1;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.35);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .team-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    /* Toast Notification Banner */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      z-index: 80;
+      background: var(--bg-dark);
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      transition: transform 0.22s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="top-header">
+      <div class="header-top-row">
+        <div class="brand-box">
+          <div class="taxi-badge" aria-hidden="true">
+            <small>TAXI</small>
+            <strong>08</strong>
+          </div>
+          <div style="min-width:0;">
+            <h1 class="brand-title">LAMANTAXIS 08</h1>
+            <div id="unit-code-badge" class="unit-code">UNIDAD: LAMANTAXIS-08</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="hdr-btn" data-action="open-modal" data-modal="modal-team" aria-label="Gestionar Equipo y Usuarios">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Equipo</span>
+          </button>
+          <button type="button" class="hdr-btn hdr-btn-amber" data-action="open-modal" data-modal="modal-install" aria-label="Instalar App">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+            <span>Instalar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sync Status & Multi-Tab Broadcast Strip -->
+      <div class="sync-strip">
+        <div id="sync-status" class="sync-status synced">
+          <span class="sync-dot"></span>
+          <span id="sync-status-text">Almacenamiento local activo · Sincronización lista</span>
+        </div>
+        <button type="button" class="sync-btn" data-action="sync-now">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+          <span>Actualizar</span>
+        </button>
+      </div>
+
+      <!-- Quick Active User Switcher Pills -->
+      <div id="header-user-pills" class="user-switcher-wrap" role="group" aria-label="Usuario activo"></div>
+    </header>
+
+    <!-- TOP NAVIGATION TABS -->
+    <nav class="top-tabs" aria-label="Secciones principales">
+      <button type="button" class="tab-btn active" data-action="switch-tab" data-tab="panel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="3" width="7" height="9" rx="1" />
+          <rect x="14" y="3" width="7" height="5" rx="1" />
+          <rect x="14" y="12" width="7" height="9" rx="1" />
+          <rect x="3" y="16" width="7" height="5" rx="1" />
+        </svg>
+        <span>Panel</span>
+      </button>
+      <button type="button" class="tab-btn" data-action="switch-tab" data-tab="gastos">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="12" y1="2" x2="12" y2="22" />
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+        </svg>
+        <span>Gastos Diarios</span>
+      </button>
+      <button type="button" class="tab-btn" data-action="switch-tab" data-tab="taller">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+        </svg>
+        <span>Aceite y Taller</span>
+      </button>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- ==================== TAB 1: PANEL ==================== -->
+      <section id="view-panel" class="view-panel active">
+        <!-- 8,000 km Oil Cycle Alert Card -->
+        <div id="oil-alert-card" class="card oil-card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.3">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+              <span>Ciclo de Aceite (Cada 8,000 km)</span>
+            </h2>
+            <span id="oil-status-pill" class="status-pill">Al día (0 / 8,000 km)</span>
+          </div>
+
+          <div class="progress-track">
+            <div id="oil-progress-fill" class="progress-fill"></div>
+          </div>
+
+          <div class="oil-stats-grid">
+            <div class="stat-mini">
+              <span>Último Aceite</span>
+              <strong id="stat-last-oil">0 km</strong>
+            </div>
+            <div class="stat-mini">
+              <span>Próximo Cambio</span>
+              <strong id="stat-next-oil">8,000 km</strong>
+            </div>
+            <div class="stat-mini">
+              <span>Restante</span>
+              <strong id="stat-rem-oil">8,000 km</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Odometer Update Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10" />
+                <path d="m16.2 7.8-4.2 4.2" />
+                <path d="M12 6v2" />
+                <path d="M6 12h2" />
+                <path d="M16 12h2" />
+              </svg>
+              <span>Odómetro Actual</span>
+            </h2>
+            <strong id="odometer-display" style="font-size:18px;font-weight:900;color:#0f172a;">0 km</strong>
+          </div>
+          <form id="form-odometer" class="odo-row">
+            <input
+              type="number"
+              id="input-odometer"
+              class="input-ctrl"
+              min="0"
+              step="1"
+              placeholder="Ingresar kilometraje actual (ej. 1200)"
+              required
+            />
+            <button type="submit" class="btn-primary">Guardar km</button>
+          </form>
+        </div>
+
+        <!-- Financial Summary Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2">
+                <path d="M3 3v18h18" />
+                <path d="m19 9-5 5-4-4-3 3" />
+              </svg>
+              <span>Resumen Financiero</span>
+            </h2>
+            <button type="button" class="btn-outline" data-action="export-csv">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Exportar CSV</span>
+            </button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <span>Gastos Diarios</span>
+              <strong id="kpi-expenses">$0.00</strong>
+            </div>
+            <div class="kpi-box">
+              <span>Mantenimiento</span>
+              <strong id="kpi-maint">$0.00</strong>
+            </div>
+            <div class="kpi-box total">
+              <span>Total General</span>
+              <strong id="kpi-total">$0.00</strong>
+            </div>
+          </div>
+
+          <div class="field-label" style="margin-bottom:6px;">Totales por Usuario</div>
+          <div id="user-totals-list" class="user-totals-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: GASTOS DIARIOS ==================== -->
+      <section id="view-gastos" class="view-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Registrar Gasto Diario</h2>
+          </div>
+
+          <!-- 7 Expense Categories Interactive Icon Grid -->
+          <div id="expense-icon-grid" class="icon-grid" role="group" aria-label="Categorías de gasto diario"></div>
+
+          <form id="form-expense">
+            <div class="form-grid">
+              <div class="field-full">
+                <label class="field-label" for="exp-category">Categoría de Gasto *</label>
+                <select id="exp-category" class="input-ctrl"></select>
+              </div>
+
+              <div>
+                <label class="field-label" for="exp-amount">Monto ($) *</label>
+                <input type="number" id="exp-amount" class="input-ctrl" min="0.01" step="0.01" placeholder="0.00" required />
+              </div>
+
+              <div>
+                <label class="field-label" for="exp-date">Fecha *</label>
+                <input type="date" id="exp-date" class="input-ctrl" required />
+              </div>
+
+              <div>
+                <label class="field-label" for="exp-user">Registrado por</label>
+                <select id="exp-user" class="input-ctrl"></select>
+              </div>
+
+              <div>
+                <label class="field-label" for="exp-km">Kilometraje (Opcional)</label>
+                <input type="number" id="exp-km" class="input-ctrl" min="0" step="1" placeholder="Ej. 4500" />
+              </div>
+
+              <div class="field-full">
+                <label class="field-label" for="exp-note">Nota / Detalle (Opcional)</label>
+                <input type="text" id="exp-note" class="input-ctrl" placeholder="Ej. Gasolina, lavado completo, peaje..." />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-amber">Guardar Gasto Diario</button>
+          </form>
+        </div>
+
+        <!-- Expense History & Filters -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Historial de Gastos Diarios</h2>
+            <select id="filter-exp-user" class="input-ctrl" style="width:auto;min-height:36px;padding:4px 10px;font-size:12px;"></select>
+          </div>
+
+          <div id="expense-filter-chips" class="chips-bar"></div>
+          <div id="expense-history-list" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: ACEITE Y TALLER ==================== -->
+      <section id="view-taller" class="view-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Registrar Mantenimiento / Taller</h2>
+          </div>
+
+          <!-- 10 Maintenance Services Interactive Icon Grid -->
+          <div id="maint-icon-grid" class="icon-grid" role="group" aria-label="Tipos de mantenimiento"></div>
+
+          <form id="form-maint">
+            <div class="form-grid">
+              <div class="field-full">
+                <label class="field-label" for="maint-service">Tipo de Mantenimiento *</label>
+                <select id="maint-service" class="input-ctrl"></select>
+              </div>
+
+              <!-- Sub-option 2: Cambio de filtros -->
+              <div id="sub-filters-box" class="field-full sub-box hidden">
+                <label class="field-label" for="maint-filter-type">Tipo de Filtro *</label>
+                <select id="maint-filter-type" class="input-ctrl">
+                  <option value="Motor">Motor</option>
+                  <option value="Gasolina">Gasolina</option>
+                  <option value="Aire acondicionado">Aire acondicionado</option>
+                </select>
+              </div>
+
+              <!-- Sub-option 5: Cambio de llantas (1 to 4) -->
+              <div id="sub-tires-box" class="field-full sub-box hidden">
+                <label class="field-label" for="maint-tire-count">Cantidad de Llantas Cambiadas *</label>
+                <select id="maint-tire-count" class="input-ctrl">
+                  <option value="1 llanta">1 llanta</option>
+                  <option value="2 llantas">2 llantas</option>
+                  <option value="3 llantas">3 llantas</option>
+                  <option value="4 llantas">4 llantas</option>
+                </select>
+              </div>
+
+              <!-- Sub-option 6: Cambio de batería y revisiones -->
+              <div id="sub-battery-box" class="field-full sub-box hidden">
+                <label class="field-label" for="maint-battery-action">Tipo de Servicio de Batería *</label>
+                <select id="maint-battery-action" class="input-ctrl">
+                  <option value="Cambio de batería nueva">Cambio de batería nueva</option>
+                  <option value="Revisión de batería">Revisión de batería</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="field-label" id="label-maint-cost" for="maint-cost">Costo / Precio ($) *</label>
+                <input type="number" id="maint-cost" class="input-ctrl" min="0" step="0.01" placeholder="0.00" required />
+              </div>
+
+              <div>
+                <label class="field-label" for="maint-date">Fecha *</label>
+                <input type="date" id="maint-date" class="input-ctrl" required />
+              </div>
+
+              <div>
+                <label class="field-label" id="label-maint-km" for="maint-km">Kilometraje (km)</label>
+                <input type="number" id="maint-km" class="input-ctrl" min="0" step="1" placeholder="Ej. 8000" />
+              </div>
+
+              <div>
+                <label class="field-label" for="maint-user">Registrado por</label>
+                <select id="maint-user" class="input-ctrl"></select>
+              </div>
+
+              <div class="field-full">
+                <label class="field-label" id="label-maint-note" for="maint-note">Notas / Observaciones (Opcional)</label>
+                <input type="text" id="maint-note" class="input-ctrl" placeholder="Detalles del servicio, marca, taller..." />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-amber">Guardar Mantenimiento</button>
+          </form>
+        </div>
+
+        <!-- Quick Status Summary for All 10 Maintenance Services -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Estado de los 10 Servicios</h2>
+          </div>
+          <div id="maint-status-grid" class="status-grid"></div>
+        </div>
+
+        <!-- Maintenance History -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Historial de Mantenimientos</h2>
+            <select id="filter-maint-user" class="input-ctrl" style="width:auto;min-height:36px;padding:4px 10px;font-size:12px;"></select>
+          </div>
+
+          <div id="maint-filter-chips" class="chips-bar"></div>
+          <div id="maint-history-list" class="history-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- BOTTOM MOBILE NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Navegación rápida">
+    <button type="button" class="bnav-btn active" data-action="switch-tab" data-tab="panel">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <rect x="3" y="3" width="7" height="9" rx="1" />
+        <rect x="14" y="3" width="7" height="5" rx="1" />
+        <rect x="14" y="12" width="7" height="9" rx="1" />
+        <rect x="3" y="16" width="7" height="5" rx="1" />
+      </svg>
+      <span>Panel</span>
+    </button>
+    <button type="button" class="bnav-btn" data-action="switch-tab" data-tab="gastos">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <line x1="12" y1="2" x2="12" y2="22" />
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+      </svg>
+      <span>Gastos</span>
+    </button>
+    <button type="button" class="bnav-btn" data-action="switch-tab" data-tab="taller">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+      </svg>
+      <span>Taller</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: EQUIPO Y UNIDAD ==================== -->
+  <div id="modal-team" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-team-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-team-title">Equipo y Unidad</h3>
+        <button type="button" class="btn-outline" data-action="close-modal" data-modal="modal-team">Cerrar</button>
+      </div>
+
+      <!-- Unit Code Configuration -->
+      <div style="background:#f8fafc;border:1.5px solid var(--border);border-radius:13px;padding:11px;margin-bottom:12px;">
+        <label class="field-label" for="input-unit-code">Código de Unidad</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="input-unit-code" class="input-ctrl" style="text-transform:uppercase;font-weight:800;" placeholder="LAMANTAXIS-08" />
+          <button type="button" class="btn-primary" data-action="apply-unit-code">Aplicar</button>
+        </div>
+      </div>
+
+      <!-- Registered Users List -->
+      <div class="field-label" style="margin-bottom:6px;">Usuarios Registrados</div>
+      <div id="team-users-list"></div>
+
+      <!-- Add User Form -->
+      <form id="form-add-user" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+        <div class="field-label" style="margin-bottom:6px;">Agregar Nuevo Usuario</div>
+        <div class="form-grid">
+          <div>
+            <input type="text" id="new-user-name" class="input-ctrl" placeholder="Nombre (ej. Carlos)" required />
+          </div>
+          <div>
+            <select id="new-user-role" class="input-ctrl">
+              <option value="Conductor">Conductor</option>
+              <option value="Relevo">Relevo</option>
+              <option value="Propietario">Propietario</option>
+              <option value="Socio">Socio</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">+ Agregar Usuario</button>
+      </form>
+
+      <!-- Reset All Values to Zero -->
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+        <button type="button" id="btn-reset-step1" class="btn-danger" style="width:100%;min-height:42px;" data-action="reset-step1">
+          Reiniciar todos los valores a 0
+        </button>
+        <div id="reset-confirm-box" class="hidden" style="margin-top:8px;background:#fef2f2;border:1px solid #fecaca;padding:10px;border-radius:12px;text-align:center;">
+          <div style="font-size:12px;font-weight:800;color:#b91c1c;margin-bottom:8px;">
+            ¿Confirmas dejar odómetro, gastos y mantenimientos en 0?
+          </div>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <button type="button" class="btn-outline" data-action="reset-cancel">Cancelar</button>
+            <button type="button" class="btn-danger" style="background:#dc2626;color:#ffffff;" data-action="reset-confirm">Sí, dejar en 0</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INSTALAR APP ==================== -->
+  <div id="modal-install" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-install-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-install-title">Instalar LAMANTAXIS 08</h3>
+        <button type="button" class="btn-outline" data-action="close-modal" data-modal="modal-install">Cerrar</button>
+      </div>
+      <p style="font-size:13px;color:#334155;margin-top:0;">
+        Agrega <strong>LAMANTAXIS 08</strong> a la pantalla de inicio de tu dispositivo para usarla como aplicación:
+      </p>
+      <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:11px;margin-bottom:10px;font-size:12px;">
+        <strong>Android (Chrome):</strong><br />
+        1. Pulsa los tres puntos (<strong>⋮</strong>) arriba a la derecha.<br />
+        2. Selecciona <strong>"Agregar a la pantalla principal"</strong> o <strong>"Instalar aplicación"</strong>.
+      </div>
+      <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:11px;font-size:12px;">
+        <strong>iPhone / iPad (Safari):</strong><br />
+        1. Pulsa el botón <strong>Compartir</strong>.<br />
+        2. Selecciona <strong>"Agregar a inicio"</strong>.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var DEFAULT_UNIT_CODE = "LAMANTAXIS-08";
+      var STORAGE_PREFIX = "lamantaxis08_v1_";
+      var ACTIVE_UNIT_KEY = "lamantaxis08_active_unit_v1";
+      var ACTIVE_USER_KEY = "lamantaxis08_active_user_v1";
+      var OIL_INTERVAL_KM = 8000;
+      var memoryFallback = {};
+
+      /* Safe storage helper that works on file://, GitHub Pages, and restricted webviews */
+      function readStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
+        }
+      }
+
+      function writeStorage(key, value) {
+        memoryFallback[key] = value;
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (err) {
+          /* Memory fallback remains active */
+        }
+      }
+
+      function sanitizeUnitCode(raw) {
+        var cleaned = String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+        return cleaned || DEFAULT_UNIT_CODE;
+      }
+
+      function resolveInitialUnitCode() {
+        try {
+          var params = new URLSearchParams(window.location.search || "");
+          var fromQuery = params.get("unidad") || params.get("unit");
+          if (fromQuery) {
+            var code = sanitizeUnitCode(fromQuery);
+            writeStorage(ACTIVE_UNIT_KEY, code);
+            return code;
+          }
+        } catch (err) {
+          /* Ignore query parsing restrictions */
+        }
+        return sanitizeUnitCode(readStorage(ACTIVE_UNIT_KEY) || DEFAULT_UNIT_CODE);
+      }
+
+      var currentUnitCode = resolveInitialUnitCode();
+      var activeUserId = readStorage(ACTIVE_USER_KEY) || "u_luis";
+
+      /* 7 Daily Expense Categories with Inline SVG Icons */
+      var EXPENSE_CATEGORIES = [
+        {
+          id: "combustible",
+          name: "Combustible / Gas",
+          short: "Combustible",
+          color: "#d97706",
+          bg: "#fef3c7",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg>'
+        },
+        {
+          id: "lavado",
+          name: "Lavado / Limpieza",
+          short: "Lavado",
+          color: "#0284c7",
+          bg: "#e0f2fe",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg>'
+        },
+        {
+          id: "peaje",
+          name: "Peaje / Parqueo",
+          short: "Peaje/Parq.",
+          color: "#4f46e5",
+          bg: "#e0e7ff",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>'
+        },
+        {
+          id: "pinchazo",
+          name: "Pinchazo / Vulcanizadora",
+          short: "Pinchazo",
+          color: "#dc2626",
+          bg: "#fee2e2",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="21"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/></svg>'
+        },
+        {
+          id: "repuesto_menor",
+          name: "Repuesto Menor",
+          short: "Rep. Menor",
+          color: "#7c3aed",
+          bg: "#ede9fe",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
+        },
+        {
+          id: "alimentacion",
+          name: "Alimentación / Turno",
+          short: "Alimentación",
+          color: "#16a34a",
+          bg: "#dcfce7",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>'
+        },
+        {
+          id: "otro_gasto",
+          name: "Otro Gasto",
+          short: "Otro Gasto",
+          color: "#475569",
+          bg: "#e2e8f0",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>'
+        }
+      ];
+
+      /* 10 Maintenance Services with Inline SVG Icons */
+      var MAINT_SERVICES = [
+        {
+          id: "aceite",
+          name: "Cambio de aceite",
+          short: "Aceite",
+          color: "#d97706",
+          bg: "#fef3c7",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
+        },
+        {
+          id: "filtros",
+          name: "Cambio de filtros",
+          short: "Filtros",
+          color: "#2563eb",
+          bg: "#dbeafe",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>'
+        },
+        {
+          id: "alineacion",
+          name: "Alineación y balanceo",
+          short: "Alineación",
+          color: "#0d9488",
+          bg: "#ccfbf1",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg>'
+        },
+        {
+          id: "frenos",
+          name: "Mantenimiento de frenos",
+          short: "Frenos",
+          color: "#dc2626",
+          bg: "#fee2e2",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2"/><path d="M12 20v2"/></svg>'
+        },
+        {
+          id: "llantas",
+          name: "Cambio de llantas",
+          short: "Llantas 1-4",
+          color: "#334155",
+          bg: "#e2e8f0",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m4.93 19.07 4.24-4.24"/></svg>'
+        },
+        {
+          id: "bateria",
+          name: "Cambio de batería y revisiones",
+          short: "Batería",
+          color: "#16a34a",
+          bg: "#dcfce7",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="18" height="11" rx="2"/><line x1="22" y1="10" x2="22" y2="15"/><line x1="7" y1="12.5" x2="11" y2="12.5"/><line x1="9" y1="10.5" x2="9" y2="14.5"/><line x1="14" y1="12.5" x2="17" y2="12.5"/></svg>'
+        },
+        {
+          id: "gas",
+          name: "Mantenimiento del sistema de gas",
+          short: "Sistema Gas",
+          color: "#0284c7",
+          bg: "#e0f2fe",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>'
+        },
+        {
+          id: "bujias",
+          name: "Cambio de bujías",
+          short: "Bujías",
+          color: "#9333ea",
+          bg: "#f3e8ff",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>'
+        },
+        {
+          id: "aire_acondicionado",
+          name: "Mantenimiento del aire acondicionado",
+          short: "Aire Acond.",
+          color: "#0891b2",
+          bg: "#cffafe",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="2" x2="12" y2="22"/><path d="m17 7-5 5-5-5"/><path d="m17 17-5-5-5 5"/><line x1="2" y1="12" x2="22" y2="12"/></svg>'
+        },
+        {
+          id: "otro_taller",
+          name: "Otro mantenimiento de taller",
+          short: "Otro Taller",
+          color: "#4f46e5",
+          bg: "#e0e7ff",
+          svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
+        }
+      ];
+
+      /* Strict Zero-Initialized State Factory */
+      function createZeroState(unitCode) {
+        return {
+          unitCode: sanitizeUnitCode(unitCode || currentUnitCode),
+          users: [
+            { id: "u_luis", name: "Luis", role: "Propietario" },
+            { id: "u_cristofer", name: "Cristofer", role: "Conductor" }
+          ],
+          odometer: 0,
+          lastOilKm: 0,
+          expenses: [],
+          maintenances: []
+        };
+      }
+
+      function getUnitKey(unitCode) {
+        return STORAGE_PREFIX + sanitizeUnitCode(unitCode);
+      }
+
+      function loadUnitState(unitCode) {
+        var code = sanitizeUnitCode(unitCode);
+        var raw = readStorage(getUnitKey(code));
+        if (!raw) return createZeroState(code);
+        try {
+          var parsed = JSON.parse(raw);
+          var base = createZeroState(code);
+          if (Array.isArray(parsed.users) && parsed.users.length > 0) {
+            base.users = parsed.users.map(function (u, idx) {
+              return {
+                id: u && u.id ? String(u.id) : "u_" + idx,
+                name: u && u.name ? String(u.name) : "Usuario",
+                role: u && u.role ? String(u.role) : "Conductor"
+              };
+            });
+          }
+          base.odometer = Math.max(0, Number(parsed.odometer) || 0);
+          base.lastOilKm = Math.max(0, Number(parsed.lastOilKm) || 0);
+          base.expenses = Array.isArray(parsed.expenses) ? parsed.expenses : [];
+          base.maintenances = Array.isArray(parsed.maintenances) ? parsed.maintenances : [];
+          return base;
+        } catch (err) {
+          return createZeroState(code);
+        }
+      }
+
+      var state = loadUnitState(currentUnitCode);
+
+      var ui = {
+        activeTab: "panel",
+        selectedExpCat: "combustible",
+        selectedMaintSvc: "aceite",
+        filterExpCat: "ALL",
+        filterExpUser: "ALL",
+        filterMaintSvc: "ALL",
+        filterMaintUser: "ALL",
+        editingUserId: null
+      };
+
+      /* BroadcastChannel for live sync across tabs/windows */
+      var channel = null;
+      try {
+        if (typeof window.BroadcastChannel === "function") {
+          channel = new BroadcastChannel("lamantaxis08_channel");
+          channel.onmessage = function (ev) {
+            if (!ev || !ev.data) return;
+            if (ev.data.type === "state-updated" && sanitizeUnitCode(ev.data.unitCode) === currentUnitCode) {
+              state = loadUnitState(currentUnitCode);
+              renderAll();
+              if (document.getElementById("modal-team").classList.contains("open")) {
+                renderTeamModal();
+              }
+              updateSyncBanner("Sincronizado entre pestañas · " + currentUnitCode);
+            }
+          };
+        }
+      } catch (err) {
+        channel = null;
+      }
+
+      function updateSyncBanner(text) {
+        var txtEl = document.getElementById("sync-status-text");
+        var wrapEl = document.getElementById("sync-status");
+        if (txtEl) txtEl.textContent = text;
+        if (wrapEl) wrapEl.className = "sync-status synced";
+      }
+
+      function persistState(broadcast) {
+        state.unitCode = currentUnitCode;
+        writeStorage(ACTIVE_UNIT_KEY, currentUnitCode);
+        writeStorage(ACTIVE_USER_KEY, activeUserId);
+        writeStorage(getUnitKey(currentUnitCode), JSON.stringify(state));
+        updateSyncBanner("Guardado local activo · Unidad " + currentUnitCode);
+        if (broadcast !== false && channel) {
+          try {
+            channel.postMessage({ type: "state-updated", unitCode: currentUnitCode, ts: Date.now() });
+          } catch (err) {
+            /* Ignore channel post errors */
+          }
+        }
+      }
+
+      /* Formatting & Utility Helpers */
+      function todayISO() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, "0");
+        var d = String(now.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      }
+
+      function formatMoney(val) {
+        var num = Number(val) || 0;
+        return "$" + num.toFixed(2);
+      }
+
+      function formatKm(val) {
+        var num = Math.round(Number(val) || 0);
+        return num.toLocaleString("es-EC") + " km";
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      var toastTimeout = null;
+      function showToast(message) {
+        var el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add("show");
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2300);
+      }
+
+      function findUser(id) {
+        for (var i = 0; i < state.users.length; i++) {
+          if (state.users[i].id === id) return state.users[i];
+        }
+        return state.users[0] || { id: "u_luis", name: "Luis", role: "Propietario" };
+      }
+
+      function findExpCat(id) {
+        for (var i = 0; i < EXPENSE_CATEGORIES.length; i++) {
+          if (EXPENSE_CATEGORIES[i].id === id) return EXPENSE_CATEGORIES[i];
+        }
+        return EXPENSE_CATEGORIES[0];
+      }
+
+      function findMaintSvc(id) {
+        for (var i = 0; i < MAINT_SERVICES.length; i++) {
+          if (MAINT_SERVICES[i].id === id) return MAINT_SERVICES[i];
+        }
+        return MAINT_SERVICES[0];
+      }
+
+      /* Navigation & Modal Controllers */
+      function switchTab(tabName) {
+        var validTabs = { panel: true, gastos: true, taller: true };
+        var targetTab = validTabs[tabName] ? tabName : "panel";
+        ui.activeTab = targetTab;
+
+        var panels = document.querySelectorAll(".view-panel");
+        for (var i = 0; i < panels.length; i++) {
+          panels[i].classList.remove("active");
+        }
+        var activePanel = document.getElementById("view-" + targetTab);
+        if (activePanel) activePanel.classList.add("active");
+
+        var navBtns = document.querySelectorAll("[data-action='switch-tab']");
+        for (var j = 0; j < navBtns.length; j++) {
+          var btn = navBtns[j];
+          if (btn.getAttribute("data-tab") === targetTab) {
+            btn.classList.add("active");
+          } else {
+            btn.classList.remove("active");
+          }
+        }
+      }
+
+      function openModal(modalId) {
+        var modal = document.getElementById(modalId);
+        if (!modal) return;
+        if (modalId === "modal-team") {
+          ui.editingUserId = null;
+          document.getElementById("reset-confirm-box").classList.add("hidden");
+          document.getElementById("input-unit-code").value = currentUnitCode;
+          renderTeamModal();
+        }
+        modal.classList.add("open");
+      }
+
+      function closeModal(modalId) {
+        var modal = document.getElementById(modalId);
+        if (modal) modal.classList.remove("open");
+      }
+
+      /* Render Users & Selectors */
+      function renderUsers() {
+        document.getElementById("unit-code-badge").textContent = "UNIDAD: " + currentUnitCode;
+
+        var exists = false;
+        for (var i = 0; i < state.users.length; i++) {
+          if (state.users[i].id === activeUserId) {
+            exists = true;
+            break;
+          }
+        }
+        if (!exists && state.users.length > 0) {
+          activeUserId = state.users[0].id;
+        }
+
+        var pillsHtml = "";
+        for (var p = 0; p < state.users.length; p++) {
+          var u = state.users[p];
+          var isAct = u.id === activeUserId;
+          pillsHtml +=
+            '<button type="button" class="user-pill' + (isAct ? " active" : "") + '" data-action="select-user" data-user-id="' + escapeHtml(u.id) + '">' +
+              '<span>' + escapeHtml(u.name) + '</span>' +
+              '<span class="role-tag">' + escapeHtml(u.role) + '</span>' +
+            '</button>';
+        }
+        document.getElementById("header-user-pills").innerHTML = pillsHtml;
+
+        var formOpts = "";
+        for (var f = 0; f < state.users.length; f++) {
+          var fu = state.users[f];
+          var sel = fu.id === activeUserId ? " selected" : "";
+          formOpts += '<option value="' + escapeHtml(fu.id) + '"' + sel + '>' + escapeHtml(fu.name + " (" + fu.role + ")") + '</option>';
+        }
+        document.getElementById("exp-user").innerHTML = formOpts;
+        document.getElementById("maint-user").innerHTML = formOpts;
+
+        var filterOpts = '<option value="ALL">Todos los usuarios</option>';
+        for (var k = 0; k < state.users.length; k++) {
+          var ku = state.users[k];
+          filterOpts += '<option value="' + escapeHtml(ku.id) + '">' + escapeHtml(ku.name) + '</option>';
+        }
+
+        var expFilterEl = document.getElementById("filter-exp-user");
+        var maintFilterEl = document.getElementById("filter-maint-user");
+        expFilterEl.innerHTML = filterOpts;
+        maintFilterEl.innerHTML = filterOpts;
+        expFilterEl.value = ui.filterExpUser;
+        maintFilterEl.value = ui.filterMaintUser;
+      }
+
+      /* Render Panel (8,000 km Oil Cycle, Odometer, Totals) */
+      function renderPanel() {
+        var odo = Number(state.odometer) || 0;
+        var lastOil = Number(state.lastOilKm) || 0;
+        var nextOil = lastOil + OIL_INTERVAL_KM;
+        var traveled = Math.max(0, odo - lastOil);
+        var remaining = nextOil - odo;
+        var pct = Math.min(100, Math.round((traveled / OIL_INTERVAL_KM) * 100));
+
+        document.getElementById("odometer-display").textContent = formatKm(odo);
+        document.getElementById("stat-last-oil").textContent = formatKm(lastOil);
+        document.getElementById("stat-next-oil").textContent = formatKm(nextOil);
+        document.getElementById("stat-rem-oil").textContent = remaining >= 0 ? formatKm(remaining) : "Pasado por " + formatKm(Math.abs(remaining));
+
+        var oilCard = document.getElementById("oil-alert-card");
+        var oilPill = document.getElementById("oil-status-pill");
+        var oilFill = document.getElementById("oil-progress-fill");
+
+        oilCard.className = "card oil-card";
+        oilPill.className = "status-pill";
+        oilFill.className = "progress-fill";
+        oilFill.style.width = pct + "%";
+
+        if (traveled >= OIL_INTERVAL_KM) {
+          oilCard.classList.add("overdue");
+          oilPill.classList.add("overdue");
+          oilFill.classList.add("overdue");
+          oilPill.textContent = "Cambio de aceite requerido";
+        } else if (traveled >= 6500) {
+          oilCard.classList.add("warn");
+          oilPill.classList.add("warn");
+          oilFill.classList.add("warn");
+          oilPill.textContent = "Próximo a 8,000 km";
+        } else {
+          oilPill.textContent = "Al día (" + traveled.toLocaleString("es-EC") + " / 8,000 km)";
+        }
+
+        var expTotal = 0;
+        var maintTotal = 0;
+        var perUser = {};
+        for (var uIdx = 0; uIdx < state.users.length; uIdx++) {
+          perUser[state.users[uIdx].id] = 0;
+        }
+
+        for (var eIdx = 0; eIdx < state.expenses.length; eIdx++) {
+          var exp = state.expenses[eIdx];
+          var eAmt = Number(exp.amount) || 0;
+          expTotal += eAmt;
+          perUser[exp.userId] = (perUser[exp.userId] || 0) + eAmt;
+        }
+
+        for (var mIdx = 0; mIdx < state.maintenances.length; mIdx++) {
+          var mnt = state.maintenances[mIdx];
+          var mCost = Number(mnt.cost) || 0;
+          maintTotal += mCost;
+          perUser[mnt.userId] = (perUser[mnt.userId] || 0) + mCost;
+        }
+
+        document.getElementById("kpi-expenses").textContent = formatMoney(expTotal);
+        document.getElementById("kpi-maint").textContent = formatMoney(maintTotal);
+        document.getElementById("kpi-total").textContent = formatMoney(expTotal + maintTotal);
+
+        var userCardsHtml = "";
+        for (var i = 0; i < state.users.length; i++) {
+          var usr = state.users[i];
+          userCardsHtml +=
+            '<div class="user-total-card">' +
+              '<div>' +
+                '<div style="font-size:13px;font-weight:800;">' + escapeHtml(usr.name) + '</div>' +
+                '<div style="font-size:11px;color:#64748b;">' + escapeHtml(usr.role) + '</div>' +
+              '</div>' +
+              '<strong style="font-size:14px;font-weight:900;">' + formatMoney(perUser[usr.id] || 0) + '</strong>' +
+            '</div>';
+        }
+        document.getElementById("user-totals-list").innerHTML = userCardsHtml;
+      }
+
+      /* Render Daily Expenses Grid, Select, Chips, and History */
+      function renderExpenses() {
+        var gridHtml = "";
+        var selHtml = "";
+        for (var i = 0; i < EXPENSE_CATEGORIES.length; i++) {
+          var cat = EXPENSE_CATEGORIES[i];
+          var selected = cat.id === ui.selectedExpCat;
+          gridHtml +=
+            '<button type="button" class="icon-card' + (selected ? " selected" : "") + '" data-action="pick-exp-cat" data-cat-id="' + cat.id + '">' +
+              '<span class="icon-badge" style="background:' + cat.bg + ';color:' + cat.color + ';">' + cat.svg + '</span>' +
+              '<span class="icon-card-label">' + escapeHtml(cat.short) + '</span>' +
+            '</button>';
+          selHtml += '<option value="' + cat.id + '"' + (selected ? " selected" : "") + '>' + escapeHtml(cat.name) + '</option>';
+        }
+        document.getElementById("expense-icon-grid").innerHTML = gridHtml;
+        document.getElementById("exp-category").innerHTML = selHtml;
+
+        var chipsHtml =
+          '<button type="button" class="chip-btn' + (ui.filterExpCat === "ALL" ? " active" : "") + '" data-action="filter-exp-cat" data-cat-id="ALL">Todos</button>';
+        for (var c = 0; c < EXPENSE_CATEGORIES.length; c++) {
+          var fc = EXPENSE_CATEGORIES[c];
+          chipsHtml +=
+            '<button type="button" class="chip-btn' + (ui.filterExpCat === fc.id ? " active" : "") + '" data-action="filter-exp-cat" data-cat-id="' + fc.id + '">' +
+              fc.svg + '<span>' + escapeHtml(fc.short) + '</span>' +
+            '</button>';
+        }
+        document.getElementById("expense-filter-chips").innerHTML = chipsHtml;
+
+        var items = [];
+        for (var idx = state.expenses.length - 1; idx >= 0; idx--) {
+          var row = state.expenses[idx];
+          if (ui.filterExpCat !== "ALL" && row.categoryId !== ui.filterExpCat) continue;
+          if (ui.filterExpUser !== "ALL" && row.userId !== ui.filterExpUser) continue;
+          items.push(row);
+        }
+
+        var listEl = document.getElementById("expense-history-list");
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="empty-state">No hay gastos diarios registrados en esta vista.</div>';
+          return;
+        }
+
+        var listHtml = "";
+        for (var r = 0; r < items.length; r++) {
+          var exp = items[r];
+          var cInfo = findExpCat(exp.categoryId);
+          var uInfo = findUser(exp.userId);
+          var kmStr = exp.km ? " · " + formatKm(exp.km) : "";
+          var noteStr = exp.note ? " · " + escapeHtml(exp.note) : "";
+          listHtml +=
+            '<div class="history-item">' +
+              '<span class="icon-badge" style="background:' + cInfo.bg + ';color:' + cInfo.color + ';">' + cInfo.svg + '</span>' +
+              '<div class="history-body">' +
+                '<div class="history-title">' + escapeHtml(cInfo.name) + '</div>' +
+                '<div class="history-sub">' + escapeHtml(exp.date) + ' · ' + escapeHtml(uInfo.name) + kmStr + noteStr + '</div>' +
+              '</div>' +
+              '<div class="history-right">' +
+                '<strong class="history-amount">' + formatMoney(exp.amount) + '</strong>' +
+                '<button type="button" class="btn-danger" data-action="delete-expense" data-id="' + escapeHtml(exp.id) + '">Eliminar</button>' +
+              '</div>' +
+            '</div>';
+        }
+        listEl.innerHTML = listHtml;
+      }
+
+      /* Render Maintenance Grid, Dynamic Sub-Options, Status Cards, and History */
+      function renderMaintenance() {
+        var gridHtml = "";
+        var selHtml = "";
+        for (var i = 0; i < MAINT_SERVICES.length; i++) {
+          var svc = MAINT_SERVICES[i];
+          var isSelected = svc.id === ui.selectedMaintSvc;
+          gridHtml +=
+            '<button type="button" class="icon-card' + (isSelected ? " selected" : "") + '" data-action="pick-maint-svc" data-svc-id="' + svc.id + '">' +
+              '<span class="icon-badge" style="background:' + svc.bg + ';color:' + svc.color + ';">' + svc.svg + '</span>' +
+              '<span class="icon-card-label">' + escapeHtml(svc.short) + '</span>' +
+            '</button>';
+          selHtml += '<option value="' + svc.id + '"' + (isSelected ? " selected" : "") + '>' + escapeHtml(svc.name) + '</option>';
+        }
+        document.getElementById("maint-icon-grid").innerHTML = gridHtml;
+        document.getElementById("maint-service").innerHTML = selHtml;
+
+        /* Dynamic Sub-Options based on selected service */
+        var subFilters = document.getElementById("sub-filters-box");
+        var subTires = document.getElementById("sub-tires-box");
+        var subBattery = document.getElementById("sub-battery-box");
+        var kmInput = document.getElementById("maint-km");
+        var kmLabel = document.getElementById("label-maint-km");
+        var costLabel = document.getElementById("label-maint-cost");
+
+        subFilters.classList.add("hidden");
+        subTires.classList.add("hidden");
+        subBattery.classList.add("hidden");
+        kmInput.required = false;
+        kmLabel.textContent = "Kilometraje (Opcional)";
+        costLabel.textContent = "Costo / Precio ($) *";
+
+        if (ui.selectedMaintSvc === "aceite") {
+          kmInput.required = true;
+          kmLabel.textContent = "Kilometraje Cambio de Aceite *";
+        } else if (ui.selectedMaintSvc === "filtros") {
+          subFilters.classList.remove("hidden");
+        } else if (ui.selectedMaintSvc === "llantas") {
+          subTires.classList.remove("hidden");
+          kmInput.required = true;
+          kmLabel.textContent = "Kilometraje Cambio de Llantas (km) *";
+          costLabel.textContent = "Precio Total Llantas ($) *";
+        } else if (ui.selectedMaintSvc === "bateria") {
+          subBattery.classList.remove("hidden");
+        }
+
+        /* Quick Status Strip across all 10 maintenance services */
+        var statusHtml = "";
+        for (var sIdx = 0; sIdx < MAINT_SERVICES.length; sIdx++) {
+          var sItem = MAINT_SERVICES[sIdx];
+          var latest = null;
+          for (var m = state.maintenances.length - 1; m >= 0; m--) {
+            if (state.maintenances[m].serviceId === sItem.id) {
+              latest = state.maintenances[m];
+              break;
+            }
+          }
+          var meta = "Sin registros";
+          if (latest) {
+            var det = latest.detail ? " · " + escapeHtml(latest.detail) : "";
+            var kmPart = latest.km ? " · " + formatKm(latest.km) : "";
+            meta = escapeHtml(latest.date) + " · " + formatMoney(latest.cost) + det + kmPart;
+          }
+          statusHtml +=
+            '<div class="status-item">' +
+              '<span class="icon-badge" style="background:' + sItem.bg + ';color:' + sItem.color + ';">' + sItem.svg + '</span>' +
+              '<div class="status-item-info">' +
+                '<div class="status-item-title">' + escapeHtml(sItem.short) + '</div>' +
+                '<div class="status-item-meta">' + meta + '</div>' +
+              '</div>' +
+            '</div>';
+        }
+        document.getElementById("maint-status-grid").innerHTML = statusHtml;
+
+        /* Maintenance Filter Chips */
+        var chipsHtml =
+          '<button type="button" class="chip-btn' + (ui.filterMaintSvc === "ALL" ? " active" : "") + '" data-action="filter-maint-svc" data-svc-id="ALL">Todos</button>';
+        for (var fChip = 0; fChip < MAINT_SERVICES.length; fChip++) {
+          var ms = MAINT_SERVICES[fChip];
+          chipsHtml +=
+            '<button type="button" class="chip-btn' + (ui.filterMaintSvc === ms.id ? " active" : "") + '" data-action="filter-maint-svc" data-svc-id="' + ms.id + '">' +
+              ms.svg + '<span>' + escapeHtml(ms.short) + '</span>' +
+            '</button>';
+        }
+        document.getElementById("maint-filter-chips").innerHTML = chipsHtml;
+
+        /* Maintenance History List */
+        var rows = [];
+        for (var idx = state.maintenances.length - 1; idx >= 0; idx--) {
+          var row = state.maintenances[idx];
+          if (ui.filterMaintSvc !== "ALL" && row.serviceId !== ui.filterMaintSvc) continue;
+          if (ui.filterMaintUser !== "ALL" && row.userId !== ui.filterMaintUser) continue;
+          rows.push(row);
+        }
+
+        var histEl = document.getElementById("maint-history-list");
+        if (rows.length === 0) {
+          histEl.innerHTML = '<div class="empty-state">No hay mantenimientos registrados en esta vista.</div>';
+          return;
+        }
+
+        var histHtml = "";
+        for (var r = 0; r < rows.length; r++) {
+          var item = rows[r];
+          var svcInfo = findMaintSvc(item.serviceId);
+          var usrInfo = findUser(item.userId);
+          var titleText = item.detail ? svcInfo.name + " · " + item.detail : svcInfo.name;
+          var kmTxt = item.km ? " · " + formatKm(item.km) : "";
+          var noteTxt = item.note ? " · " + escapeHtml(item.note) : "";
+          histHtml +=
+            '<div class="history-item">' +
+              '<span class="icon-badge" style="background:' + svcInfo.bg + ';color:' + svcInfo.color + ';">' + svcInfo.svg + '</span>' +
+              '<div class="history-body">' +
+                '<div class="history-title">' + escapeHtml(titleText) + '</div>' +
+                '<div class="history-sub">' + escapeHtml(item.date) + ' · ' + escapeHtml(usrInfo.name) + kmTxt + noteTxt + '</div>' +
+              '</div>' +
+              '<div class="history-right">' +
+                '<strong class="history-amount">' + formatMoney(item.cost) + '</strong>' +
+                '<button type="button" class="btn-danger" data-action="delete-maint" data-id="' + escapeHtml(item.id) + '">Eliminar</button>' +
+              '</div>' +
+            '</div>';
+        }
+        histEl.innerHTML = histHtml;
+      }
+
+      /* Render Team Modal List */
+      function renderTeamModal() {
+        var listEl = document.getElementById("team-users-list");
+        var html = "";
+        for (var i = 0; i < state.users.length; i++) {
+          var u = state.users[i];
+          if (ui.editingUserId === u.id) {
+            html +=
+              '<div class="team-row" style="flex-direction:column;align-items:stretch;">' +
+                '<div class="form-grid" style="margin-bottom:6px;">' +
+                  '<input type="text" id="edit-user-name-' + escapeHtml(u.id) + '" class="input-ctrl" value="' + escapeHtml(u.name) + '" />' +
+                  '<select id="edit-user-role-' + escapeHtml(u.id) + '" class="input-ctrl">' +
+                    '<option value="Propietario"' + (u.role === "Propietario" ? " selected" : "") + '>Propietario</option>' +
+                    '<option value="Conductor"' + (u.role === "Conductor" ? " selected" : "") + '>Conductor</option>' +
+                    '<option value="Relevo"' + (u.role === "Relevo" ? " selected" : "") + '>Relevo</option>' +
+                    '<option value="Socio"' + (u.role === "Socio" ? " selected" : "") + '>Socio</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div style="display:flex;gap:6px;justify-content:flex-end;">' +
+                  '<button type="button" class="btn-outline" data-action="cancel-edit-user">Cancelar</button>' +
+                  '<button type="button" class="btn-primary" style="min-height:38px;" data-action="save-edit-user" data-user-id="' + escapeHtml(u.id) + '">Guardar</button>' +
+                '</div>' +
+              '</div>';
+          } else {
+            var canDelete = state.users.length > 1;
+            html +=
+              '<div class="team-row">' +
+                '<div>' +
+                  '<strong style="font-size:14px;">' + escapeHtml(u.name) + '</strong>' +
+                  '<div style="font-size:12px;color:#64748b;">' + escapeHtml(u.role) + '</div>' +
+                '</div>' +
+                '<div style="display:flex;gap:6px;">' +
+                  '<button type="button" class="btn-outline" data-action="start-edit-user" data-user-id="' + escapeHtml(u.id) + '">Editar</button>' +
+                  (canDelete ? '<button type="button" class="btn-danger" data-action="delete-user" data-user-id="' + escapeHtml(u.id) + '">Quitar</button>' : '') +
+                '</div>' +
+              '</div>';
+          }
+        }
+        listEl.innerHTML = html;
+      }
+
+      /* Export CSV with UTF-8 BOM */
+      function exportCSV() {
+        var rows = ["\uFEFFUnidad,Tipo,Categoria_Servicio,Detalle,Fecha,Usuario,Rol,Kilometraje,Nota,Valor"];
+        for (var i = 0; i < state.expenses.length; i++) {
+          var e = state.expenses[i];
+          var cat = findExpCat(e.categoryId);
+          var usr = findUser(e.userId);
+          rows.push([
+            currentUnitCode,
+            "Gasto Diario",
+            '"' + cat.name.replace(/"/g, '""') + '"',
+            '""',
+            e.date,
+            '"' + usr.name.replace(/"/g, '""') + '"',
+            '"' + usr.role.replace(/"/g, '""') + '"',
+            e.km || "",
+            '"' + String(e.note || "").replace(/"/g, '""') + '"',
+            Number(e.amount || 0).toFixed(2)
+          ].join(","));
+        }
+
+        for (var j = 0; j < state.maintenances.length; j++) {
+          var m = state.maintenances[j];
+          var svc = findMaintSvc(m.serviceId);
+          var mUsr = findUser(m.userId);
+          rows.push([
+            currentUnitCode,
+            "Mantenimiento",
+            '"' + svc.name.replace(/"/g, '""') + '"',
+            '"' + String(m.detail || "").replace(/"/g, '""') + '"',
+            m.date,
+            '"' + mUsr.name.replace(/"/g, '""') + '"',
+            '"' + mUsr.role.replace(/"/g, '""') + '"',
+            m.km || "",
+            '"' + String(m.note || "").replace(/"/g, '""') + '"',
+            Number(m.cost || 0).toFixed(2)
+          ].join(","));
+        }
+
+        try {
+          var blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = currentUnitCode.replace(/[^A-Z0-9]/g, "_") + "_control.csv";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("CSV exportado correctamente");
+        } catch (err) {
+          showToast("No se pudo descargar el CSV en este entorno");
+        }
+      }
+
+      function renderAll() {
+        renderUsers();
+        renderPanel();
+        renderExpenses();
+        renderMaintenance();
+      }
+
+      /* Recalculate latest oil mileage from remaining maintenance entries */
+      function recomputeLastOilKm() {
+        var latestOil = 0;
+        for (var i = 0; i < state.maintenances.length; i++) {
+          var m = state.maintenances[i];
+          if (m.serviceId === "aceite") {
+            var kmVal = Number(m.km) || 0;
+            if (kmVal > latestOil) latestOil = kmVal;
+          }
+        }
+        state.lastOilKm = latestOil;
+      }
+
+      /* Global Click Event Delegation */
+      document.addEventListener("click", function (ev) {
+        var target = ev.target;
+        if (!target) return;
+
+        if (target.classList && target.classList.contains("modal-backdrop")) {
+          target.classList.remove("open");
+          return;
+        }
+
+        var actionNode = target.closest ? target.closest("[data-action]") : null;
+        if (!actionNode) return;
+
+        var action = actionNode.getAttribute("data-action");
+
+        if (action === "switch-tab") {
+          switchTab(actionNode.getAttribute("data-tab"));
+        } else if (action === "open-modal") {
+          openModal(actionNode.getAttribute("data-modal"));
+        } else if (action === "close-modal") {
+          closeModal(actionNode.getAttribute("data-modal"));
+        } else if (action === "sync-now") {
+          state = loadUnitState(currentUnitCode);
+          persistState(true);
+          renderAll();
+          showToast("Datos actualizados para " + currentUnitCode);
+        } else if (action === "apply-unit-code") {
+          var unitInp = document.getElementById("input-unit-code");
+          var nextCode = sanitizeUnitCode(unitInp ? unitInp.value : "");
+          currentUnitCode = nextCode;
+          state = loadUnitState(currentUnitCode);
+          persistState(true);
+          renderAll();
+          renderTeamModal();
+          showToast("Unidad activa: " + currentUnitCode);
+        } else if (action === "select-user") {
+          activeUserId = actionNode.getAttribute("data-user-id");
+          persistState(false);
+          renderUsers();
+          showToast("Usuario activo: " + findUser(activeUserId).name);
+        } else if (action === "pick-exp-cat") {
+          ui.selectedExpCat = actionNode.getAttribute("data-cat-id");
+          renderExpenses();
+        } else if (action === "filter-exp-cat") {
+          ui.filterExpCat = actionNode.getAttribute("data-cat-id");
+          renderExpenses();
+        } else if (action === "delete-expense") {
+          var expId = actionNode.getAttribute("data-id");
+          state.expenses = state.expenses.filter(function (x) { return x.id !== expId; });
+          persistState(true);
+          renderPanel();
+          renderExpenses();
+          showToast("Gasto eliminado");
+        } else if (action === "pick-maint-svc") {
+          ui.selectedMaintSvc = actionNode.getAttribute("data-svc-id");
+          renderMaintenance();
+        } else if (action === "filter-maint-svc") {
+          ui.filterMaintSvc = actionNode.getAttribute("data-svc-id");
+          renderMaintenance();
+        } else if (action === "delete-maint") {
+          var mId = actionNode.getAttribute("data-id");
+          state.maintenances = state.maintenances.filter(function (x) { return x.id !== mId; });
+          recomputeLastOilKm();
+          persistState(true);
+          renderPanel();
+          renderMaintenance();
+          showToast("Mantenimiento eliminado");
+        } else if (action === "start-edit-user") {
+          ui.editingUserId = actionNode.getAttribute("data-user-id");
+          renderTeamModal();
+        } else if (action === "cancel-edit-user") {
+          ui.editingUserId = null;
+          renderTeamModal();
+        } else if (action === "save-edit-user") {
+          var uid = actionNode.getAttribute("data-user-id");
+          var nameInput = document.getElementById("edit-user-name-" + uid);
+          var roleInput = document.getElementById("edit-user-role-" + uid);
+          var newName = nameInput ? nameInput.value.trim() : "";
+          if (newName) {
+            for (var u = 0; u < state.users.length; u++) {
+              if (state.users[u].id === uid) {
+                state.users[u].name = newName;
+                state.users[u].role = roleInput ? roleInput.value : state.users[u].role;
+              }
+            }
+            ui.editingUserId = null;
+            persistState(true);
+            renderTeamModal();
+            renderAll();
+            showToast("Usuario actualizado");
+          }
+        } else if (action === "delete-user") {
+          if (state.users.length <= 1) return;
+          var delId = actionNode.getAttribute("data-user-id");
+          state.users = state.users.filter(function (u) { return u.id !== delId; });
+          if (activeUserId === delId) {
+            activeUserId = state.users[0].id;
+          }
+          persistState(true);
+          renderTeamModal();
+          renderAll();
+          showToast("Usuario eliminado");
+        } else if (action === "reset-step1") {
+          document.getElementById("reset-confirm-box").classList.remove("hidden");
+        } else if (action === "reset-cancel") {
+          document.getElementById("reset-confirm-box").classList.add("hidden");
+        } else if (action === "reset-confirm") {
+          var keepUsers = state.users;
+          state = createZeroState(currentUnitCode);
+          state.users = keepUsers;
+          persistState(true);
+          closeModal("modal-team");
+          renderAll();
+          showToast("Todos los valores reiniciados a 0");
+        } else if (action === "export-csv") {
+          exportCSV();
+        }
+      });
+
+      /* Select Change Listeners */
+      document.getElementById("exp-category").addEventListener("change", function (e) {
+        ui.selectedExpCat = e.target.value;
+        renderExpenses();
+      });
+
+      document.getElementById("filter-exp-user").addEventListener("change", function (e) {
+        ui.filterExpUser = e.target.value;
+        renderExpenses();
+      });
+
+      document.getElementById("maint-service").addEventListener("change", function (e) {
+        ui.selectedMaintSvc = e.target.value;
+        renderMaintenance();
+      });
+
+      document.getElementById("filter-maint-user").addEventListener("change", function (e) {
+        ui.filterMaintUser = e.target.value;
+        renderMaintenance();
+      });
+
+      /* Form: Update Odometer */
+      document.getElementById("form-odometer").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var inp = document.getElementById("input-odometer");
+        var km = Number(inp.value);
+        if (isNaN(km) || km < 0) return;
+        state.odometer = km;
+        inp.value = "";
+        persistState(true);
+        renderPanel();
+        showToast("Odómetro guardado: " + formatKm(km));
+      });
+
+      /* Form: Register Daily Expense */
+      document.getElementById("form-expense").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var amount = Number(document.getElementById("exp-amount").value);
+        var date = document.getElementById("exp-date").value || todayISO();
+        var userId = document.getElementById("exp-user").value || activeUserId;
+        var kmRaw = document.getElementById("exp-km").value;
+        var km = kmRaw !== "" ? Math.max(0, Number(kmRaw) || 0) : 0;
+        var note = document.getElementById("exp-note").value.trim();
+
+        if (isNaN(amount) || amount <= 0) return;
+
+        state.expenses.push({
+          id: "exp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          categoryId: ui.selectedExpCat,
+          amount: amount,
+          date: date,
+          userId: userId,
+          km: km,
+          note: note
+        });
+
+        if (km > state.odometer) {
+          state.odometer = km;
+        }
+
+        document.getElementById("exp-amount").value = "";
+        document.getElementById("exp-km").value = "";
+        document.getElementById("exp-note").value = "";
+
+        persistState(true);
+        renderPanel();
+        renderExpenses();
+        showToast("Gasto registrado (" + formatMoney(amount) + ")");
+      });
+
+      /* Form: Register Maintenance */
+      document.getElementById("form-maint").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var svcId = ui.selectedMaintSvc;
+        var cost = Number(document.getElementById("maint-cost").value);
+        var date = document.getElementById("maint-date").value || todayISO();
+        var kmRaw = document.getElementById("maint-km").value;
+        var km = kmRaw !== "" ? Math.max(0, Number(kmRaw) || 0) : 0;
+        var userId = document.getElementById("maint-user").value || activeUserId;
+        var note = document.getElementById("maint-note").value.trim();
+
+        if (isNaN(cost) || cost < 0) return;
+
+        var detail = "";
+        if (svcId === "filtros") {
+          detail = document.getElementById("maint-filter-type").value;
+        } else if (svcId === "llantas") {
+          detail = document.getElementById("maint-tire-count").value;
+        } else if (svcId === "bateria") {
+          detail = document.getElementById("maint-battery-action").value;
+        }
+
+        state.maintenances.push({
+          id: "mnt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          serviceId: svcId,
+          detail: detail,
+          cost: cost,
+          date: date,
+          km: km,
+          userId: userId,
+          note: note
+        });
+
+        if (km > state.odometer) {
+          state.odometer = km;
+        }
+        if (svcId === "aceite") {
+          recomputeLastOilKm();
+        }
+
+        document.getElementById("maint-cost").value = "";
+        document.getElementById("maint-km").value = "";
+        document.getElementById("maint-note").value = "";
+
+        persistState(true);
+        renderPanel();
+        renderMaintenance();
+        showToast("Mantenimiento registrado");
+      });
+
+      /* Form: Add New User */
+      document.getElementById("form-add-user").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var nameInp = document.getElementById("new-user-name");
+        var roleInp = document.getElementById("new-user-role");
+        var name = nameInp.value.trim();
+        if (!name) return;
+
+        var newId = "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+        state.users.push({
+          id: newId,
+          name: name,
+          role: roleInp.value || "Conductor"
+        });
+        activeUserId = newId;
+        nameInp.value = "";
+
+        persistState(true);
+        renderTeamModal();
+        renderAll();
+        showToast("Usuario agregado: " + name);
+      });
+
+      /* Storage Event Listener across browser windows/tabs */
+      window.addEventListener("storage", function (e) {
+        if (!e || e.key === getUnitKey(currentUnitCode)) {
+          state = loadUnitState(currentUnitCode);
+          renderAll();
+          if (document.getElementById("modal-team").classList.contains("open")) {
+            renderTeamModal();
+          }
+          updateSyncBanner("Sincronizado desde almacenamiento · " + currentUnitCode);
+        }
+      });
+
+      /* Immediate Synchronous Startup */
+      var todayStr = todayISO();
+      document.getElementById("exp-date").value = todayStr;
+      document.getElementById("maint-date").value = todayStr;
+      persistState(false);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
